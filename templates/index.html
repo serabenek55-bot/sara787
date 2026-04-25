@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Book Tracker</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+    <style>
+        .book-card {
+            margin-bottom: 1rem;
+            padding: 1rem;
+            border: 1px solid var(--muted-border-color);
+            border-radius: var(--border-radius);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .book-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .read-status-true {
+            color: var(--primary);
+            font-weight: bold;
+        }
+        .read-status-false {
+            color: var(--muted-color);
+        }
+        button.secondary.outline {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <h1>My Books</h1>
+
+        <article>
+            <form action="/add" method="POST" style="margin-bottom: 0;">
+                <div class="grid">
+                    <input type="text" name="title" placeholder="Book Title" required>
+                    <input type="text" name="author" placeholder="Author" required>
+                    <button type="submit">Add Book</button>
+                </div>
+            </form>
+        </article>
+
+        <section>
+            {% if books %}
+                {% for book in books %}
+                <div class="book-card">
+                    <div>
+                        <strong>{{ book.title }}</strong> by {{ book.author }}
+                        <br>
+                        <small class="{% if book.read %}read-status-true{% else %}read-status-false{% endif %}">
+                            Status: {% if book.read %}Read{% else %}Unread{% endif %}
+                        </small>
+                    </div>
+                    <div class="book-actions">
+                        <form action="/toggle/{{ book.id }}" method="POST" style="margin: 0;">
+                            <button type="submit" class="secondary outline">
+                                Mark as {% if book.read %}Unread{% else %}Read{% endif %}
+                            </button>
+                        </form>
+                        <form action="/delete/{{ book.id }}" method="POST" style="margin: 0;">
+                            <button type="submit" class="secondary outline" style="border-color: var(--del-color); color: var(--del-color);">Delete</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p>No books added yet. Start by adding one above!</p>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>
